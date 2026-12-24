@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1597</title><style>*{box-sizing:border-box}html,body{margin:0;background:#050506;color:#9a9a9a;font-family:"Courier New",monospace}
+main{max-width:760px;margin:0 auto;padding:56px 22px 90px;text-align:center}
+.runes{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin:28px 0}.w{display:inline-flex;gap:3px}
+.moth{opacity:.85;margin:10px auto}img.night{width:100%;max-width:640px;border:1px solid #1c1c22;margin-top:34px}
+.ghost{color:#050506;font-size:13px;user-select:text}input{background:#0c0c10;border:1px solid #2a2a33;color:#ccc;padding:12px 14px;font:inherit;width:240px}
+button{background:#15151b;border:1px solid #2a2a33;color:#aaa;padding:12px 18px;font:inherit;cursor:pointer}
+.ct{font-size:20px;letter-spacing:3px;line-height:1.9;color:#c8c8c8;word-break:break-word}small{color:#444}audio{width:100%;max-width:520px;margin:26px 0}
+a{color:#888}.err{color:#5a2a2a;min-height:1.5em}</style></head><body><main id="m"><p style="margin-top:30vh">...</p></main>
+<script>
+const ITER=150000;
+const norm=s=>decodeURIComponent(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zñ0-9]/g,'');
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function dec(word,b64,salt){const raw=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+ const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(word),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:ITER,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},k,raw.slice(12));return JSON.parse(new TextDecoder().decode(pt))}
+window.N={dec,norm};
+(async()=>{const parts=location.pathname.split('/').filter(Boolean),w=norm(parts.pop()||''),base=location.pathname.replace(/[^/]+\/?$/,'');
+ const nothing=()=>{document.getElementById('m').innerHTML='<p style="margin-top:30vh">nada.</p>'};
+ if(!w)return nothing();
+ try{const id=(await sha('noctua:'+w)).slice(0,24);const r=await fetch(base+'v/'+id+'.txt');if(!r.ok)return nothing();
+  const o=await dec(w,(await r.text()).trim(),'noctua-1597-'+id);document.title=o.title||'1597';document.getElementById('m').innerHTML=o.html;if(o.js)new Function(o.js)()}catch(e){nothing()}})();
+</script></body></html>
